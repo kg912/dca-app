@@ -1,82 +1,95 @@
 # DCA Calculator
 
-A sleek, responsive Dollar Cost Averaging (DCA) calculator built with React, Vite, and Recharts. This tool helps investors visualize how their cost basis and potential profit projections change when buying more of an asset at a different price.
+A mobile-first Dollar Cost Averaging calculator that tells you your new cost basis instantly and shows you how your profit projection changes when you add to a position. Built as a PWA so it installs on your home screen and works offline.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="33%">
+      <img src="app_images/dca-cal-1.png" width="220" alt="DCA Calculator input screen" />
+      <br />
+      <sub>Enter your position details and get a new cost basis instantly</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="app_images/dca-cal-2.png" width="220" alt="Profit projection chart with hover tooltip" />
+      <br />
+      <sub>Hover the chart to see projected P&L at any price point</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="app_images/save-menu.jpg" width="220" alt="Saved positions menu" />
+      <br />
+      <sub>Save positions by ticker and reload them in one tap</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="app_images/compare-1.png" width="220" alt="Compare mode position setup" />
+      <br />
+      <sub>Compare mode: set up to 5 positions side by side</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="app_images/compare-2.jpg" width="220" alt="Compare mode profit projection chart" />
+      <br />
+      <sub>All positions plotted on one chart with per-position P&L on hover</sub>
+    </td>
+    <td></td>
+  </tr>
+</table>
+
+---
 
 ## Features
 
-- **Real-Time DCA Calculation**: Instantly computes the new average cost basis when you add to an existing position.
-- **Interactive Profit Projection Chart**: An interactive area chart powered by Recharts that visualizes potential profits across different price points, comparing your original position to the new DCA position.
-- **Position Saving**: Save your entries locally (via `localStorage`) by ticker symbol. Quickly pull up your saved positions later without having to re-enter your data.
-- **Break-Even & Crossover Analysis**: Clearly highlights break-even points and the exact crossover price where the new DCA position starts outperforming the original position.
-- **Premium UI/UX**: Features a custom dark-mode design with sleek typography (`IBM Plex Mono`), smooth micro-animations, and dynamic visual feedback.
+- **New cost basis on every keystroke** — no submit button, results update as you type
+- **Profit projection chart** — area chart showing P&L across a range of future prices for both your original position and the post-DCA position
+- **Break-even and crossover lines** — vertical reference lines mark where each position turns profitable and where the DCA position starts outperforming the original
+- **Compare mode** — add up to 5 separate positions and plot them all on one chart to see how they stack up at any price
+- **Saved positions** — positions are stored locally by ticker symbol and load back in one tap, no account needed
+- **Installable PWA** — add to your home screen on iOS or Android for a native-feeling experience with offline support
 
 ## Tech Stack
 
-- **[React](https://react.dev/)**: Frontend UI library
-- **[Vite](https://vitejs.dev/)**: Next-generation frontend tooling and build runner
-- **[Recharts](https://recharts.org/)**: Composable charting library built on React components
-- **[Vite PWA](https://vite-pwa-org.netlify.app/)**: Progressive Web App integration
+| | |
+|---|---|
+| [React 19](https://react.dev/) | UI components and state |
+| [Vite](https://vitejs.dev/) | Build tooling with HMR |
+| [Recharts](https://recharts.org/) | Area chart and tooltips |
+| [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) | Service worker and manifest |
 
 ## Getting Started
 
 ### Prerequisites
 
-Ensure you have [Node.js](https://nodejs.org/) installed on your machine.
+[Node.js](https://nodejs.org/) needs to be installed.
 
-### Installation
-
-1. Clone the repository or navigate to the project directory:
-   ```bash
-   cd dca-app
-   ```
-
-2. Install the dependencies:
-   ```bash
-   npm install
-   ```
-
-### Development
-
-To start the local development server with Hot Module Replacement (HMR):
+### Install and run
 
 ```bash
+# install dependencies
+npm install
+
+# start dev server at http://localhost:5173
 npm run dev
 ```
 
-Open your browser and visit `http://localhost:5173/` to view the app.
-
-### Build and Preview
-
-To generate a production-ready build:
+### Build
 
 ```bash
-npm run build
+npm run build     # production build -> ./dist/
+npm run preview   # serve the production build locally
 ```
 
-To preview the production build locally:
+### Deploy
 
-```bash
-npm run preview
-```
-
-### Deployment
-
-The project includes a handy deployment script configured for [Surge.sh](https://surge.sh/). To deploy the app:
+The project deploys to [Surge.sh](https://surge.sh/). Set `SURGE_DOMAIN` in a `.env` file, then:
 
 ```bash
 npm run deploy
 ```
 
-*Note: Ensure you have Surge configured, or modify the `deploy` script in `package.json` to suit your preferred hosting provider.*
-
-## Contributing
-
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
-
 ## License
 
-This project is private and intended for personal use.
+[MIT](LICENSE)

@@ -110,19 +110,15 @@ export default function DCACalculator() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div style={{ minHeight: "100vh", background: "#080808", fontFamily: "'IBM Plex Mono',monospace", padding: "52px 24px 80px" }}>
+    <div
+      className="app-root"
+      style={{ minHeight: "100vh", background: "#080808", fontFamily: "'IBM Plex Mono',monospace" }}
+    >
 
-      {/* ── Scroll shadow ── fixed top-edge gradient that masks content scrolling under the status bar */}
+      {/* ── Scroll shadow ── fixed top-edge gradient, height tracks safe-area-inset-top */}
       <div
+        className="scroll-shadow"
         style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          height: "88px",
-          background: "linear-gradient(to bottom, #080808 38%, rgba(8,8,8,0.85) 65%, rgba(8,8,8,0) 100%)",
-          zIndex: 10,
-          pointerEvents: "none",
           opacity: scrolled ? 1 : 0,
           transition: "opacity 0.2s ease",
         }}
@@ -138,6 +134,22 @@ export default function DCACalculator() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap');
         * { box-sizing:border-box; }
+        .app-root {
+          padding-top: calc(52px + env(safe-area-inset-top, 0px));
+          padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+          padding-left: 24px;
+          padding-right: 24px;
+        }
+        .scroll-shadow {
+          position: fixed;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: calc(88px + env(safe-area-inset-top, 0px));
+          background: linear-gradient(to bottom, #080808 calc(env(safe-area-inset-top, 0px) + 34px), rgba(8,8,8,0.85) calc(env(safe-area-inset-top, 0px) + 58px), rgba(8,8,8,0) 100%);
+          z-index: 10;
+          pointer-events: none;
+        }
         .field input { width:100%; background:transparent; border:none; border-bottom:1px solid #222; color:#e0e0e0; font-family:'IBM Plex Mono',monospace; font-size:20px; font-weight:500; padding:8px 0 10px; outline:none; transition:border-color 0.15s; letter-spacing:-0.02em; }
         .field input:focus { border-bottom-color:#c8ff00; }
         .field input::placeholder { color:#1e1e1e; }

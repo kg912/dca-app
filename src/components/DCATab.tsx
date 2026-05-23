@@ -10,9 +10,11 @@ import { buildChartData } from "../utils/chartData";
 import { CustomTooltip } from "./CustomTooltip";
 
 interface DCATabProps {
-  fields:      Fields;
-  setFields:   React.Dispatch<React.SetStateAction<Fields>>;
-  onSaveClick: () => void;
+  fields:              Fields;
+  setFields:           React.Dispatch<React.SetStateAction<Fields>>;
+  onSaveClick:         () => void;
+  loadedSymbol?:       string | null;
+  onFieldsUserEdited?: () => void;
 }
 
 
@@ -23,16 +25,18 @@ interface DCATabProps {
  * and the two effects that drive them. App.tsx keeps only the input fields state
  * so the save modal can serialize the field values.
  */
-export function DCATab({ fields, setFields, onSaveClick }: DCATabProps) {
+export function DCATab({ fields, setFields, onSaveClick, loadedSymbol, onFieldsUserEdited }: DCATabProps) {
   const [result, setResult]               = useState<Result | null>(null);
   const [flash, setFlash]                 = useState(false);
   const [rangeMultiplier, setRange]       = useState(4);
   const [chartData, setChartData]         = useState<ChartPoint[]>([]);
   const [hoverData, setHoverData]         = useState<HoverData | null>(null);
 
-  // ── Curried input setter ───────────────────────────────────────────────────
-  const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  // ── Curried input setter ────────────────────────────────────────────────
+  const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    onFieldsUserEdited?.();
     setFields((f) => ({ ...f, [k]: e.target.value }));
+  };
 
   // ── Derived ────────────────────────────────────────────────────────────────
   const allFilled = Object.values(fields).every((v) => parse(v) > 0);
@@ -109,7 +113,22 @@ export function DCATab({ fields, setFields, onSaveClick }: DCATabProps) {
         <div style={{ height: "1px", background: "linear-gradient(90deg, #c8ff00, transparent 80%)", marginBottom: "24px" }} />
         <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", gap: "16px", marginBottom: "10px" }}>
           <div>
-            <div style={{ fontSize: "9px", letterSpacing: "0.15em", color: "#444", textTransform: "uppercase", marginBottom: "10px" }}>New Cost Basis</div>
+            <div style={{ display: "flex", alignItems: "baseline", gap: "10px", marginBottom: "10px" }}>
+              <div style={{ fontSize: "9px", letterSpacing: "0.15em", color: "#444", textTransform: "uppercase" }}>New Cost Basis</div>
+              {loadedSymbol && (
+                <div style={{
+                  fontSize: "9px",
+                  letterSpacing: "0.14em",
+                  color: "#c8ff00",
+                  opacity: 0.45,
+                  fontWeight: 500,
+                  textTransform: "uppercase",
+                  transition: "opacity 0.3s",
+                }}>
+                  {loadedSymbol}
+                </div>
+              )}
+            </div>
             <div className={flash ? "result-val flash" : "result-val"} style={{ color: result ? "#c8ff00" : "#1e1e1e" }}>
               {result ? `$${fmt(result.newCB)}` : "$—"}
             </div>

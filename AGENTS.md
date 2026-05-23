@@ -240,7 +240,7 @@ A Recharts custom tooltip component. Receives `active`, `payload`, `label` (from
 
 ## 8. PWA Configuration
 
-Defined in [vite.config.js](file:///Users/karangrover/Certifications_and_upskilling/dca-app/vite.config.js):
+Defined in `vite.config.ts`:
 
 - `registerType: 'autoUpdate'` — service worker updates silently in background
 - Theme color: `#080808`
@@ -249,7 +249,7 @@ Defined in [vite.config.js](file:///Users/karangrover/Certifications_and_upskill
 - Icons: `pwa-192.png` (192×192) and `pwa-512.png` (512×512, any + maskable)
 - `includeAssets: ['favicon.svg']`
 
-iOS PWA meta tags are declared in [index.html](file:///Users/karangrover/Certifications_and_upskilling/dca-app/index.html):
+iOS PWA meta tags are declared in `index.html`:
 - `apple-mobile-web-app-capable: yes`
 - `apple-mobile-web-app-status-bar-style: black-translucent`
 - `apple-mobile-web-app-title: DCA`

@@ -17,17 +17,19 @@ import { SavedPositionsMenu } from "./components/SavedPositionsMenu";
  * The global <style> block lives here because it applies to all tabs.
  */
 export default function DCACalculator() {
-  const [activeTab, setActiveTab]       = useState<"dca" | "compare">("dca");
-  const [fields, setFields]             = useState<Fields>({ costBasis: "", ownedQty: "", price: "", quantity: "" });
+  const [activeTab, setActiveTab]           = useState<"dca" | "compare">("dca");
+  const [fields, setFields]                 = useState<Fields>({ costBasis: "", ownedQty: "", price: "", quantity: "" });
   const [comparePositions, setComparePositions] = useState<ComparePosition[]>([
     { costBasis: "", qty: "", label: "Position 1" },
     { costBasis: "", qty: "", label: "Position 2" },
   ]);
-  const [saves, setSaves]               = useState<SaveEntry[]>(loadSaves);
-  const [compareSaves, setCompareSaves] = useState<CompareSaveEntry[]>(loadCompareSaves);
-  const [menuOpen, setMenuOpen]         = useState(false);
-  const [modalOpen, setModalOpen]       = useState(false);
-  const [symbolInput, setSymbolInput]   = useState("");
+  const [saves, setSaves]                   = useState<SaveEntry[]>(loadSaves);
+  const [compareSaves, setCompareSaves]     = useState<CompareSaveEntry[]>(loadCompareSaves);
+  const [menuOpen, setMenuOpen]             = useState(false);
+  const [modalOpen, setModalOpen]           = useState(false);
+  const [symbolInput, setSymbolInput]       = useState("");
+  const [loadedSymbol, setLoadedSymbol]     = useState<string | null>(null);
+  const [loadedCompareSymbol, setLoadedCompareSymbol] = useState<string | null>(null);
 
   const menuRef   = useRef<HTMLDivElement>(null);
   const symbolRef = useRef<HTMLInputElement>(null);
@@ -63,6 +65,7 @@ export default function DCACalculator() {
       { symbol: sym, ...fields, savedAt: Date.now() },
       ...prev.filter((s) => s.symbol !== sym),
     ]);
+    setLoadedSymbol(sym);
     setModalOpen(false);
     setSymbolInput("");
   };
@@ -70,11 +73,13 @@ export default function DCACalculator() {
   const handleLoad = (entry: SaveEntry) => {
     const { costBasis, ownedQty, price, quantity } = entry;
     setFields({ costBasis, ownedQty, price, quantity });
+    setLoadedSymbol(entry.symbol);
     setMenuOpen(false);
   };
 
   const handleLoadCompare = (entry: CompareSaveEntry) => {
     setComparePositions(entry.positions);
+    setLoadedCompareSymbol(entry.symbol);
     setMenuOpen(false);
   };
 
@@ -97,7 +102,7 @@ export default function DCACalculator() {
   // ── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div style={{ minHeight: "100vh", background: "#080808", fontFamily: "'IBM Plex Mono',monospace", padding: "68px 24px 80px" }}>
+    <div style={{ minHeight: "100vh", background: "#080808", fontFamily: "'IBM Plex Mono',monospace", padding: "52px 24px 80px" }}>
       {/*
         Global style block — applies to all tabs.
         Class-based rules, @keyframes, and pseudo-selectors must live here
@@ -148,28 +153,22 @@ export default function DCACalculator() {
 
       <div style={{ maxWidth: "520px", margin: "0 auto" }}>
 
-        {/* Header */}
-        <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: "32px" }}>
-          <div>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px", marginBottom: "8px" }}>
-              <div style={{ width: "5px", height: "5px", borderRadius: "50%", background: "#c8ff00" }} />
-              <span style={{ fontSize: "9px", letterSpacing: "0.25em", color: "#3a3a3a", textTransform: "uppercase" }}>Dollar Cost Averaging</span>
-            </div>
-            {/* Tab switcher */}
-            <div style={{ display: "flex", gap: "6px", marginTop: "4px" }}>
-              <button
-                className={`tab-btn${activeTab === "dca" ? " active" : ""}`}
-                onClick={() => { setActiveTab("dca"); setMenuOpen(false); }}
-              >
-                DCA Calculator
-              </button>
-              <button
-                className={`tab-btn${activeTab === "compare" ? " active" : ""}`}
-                onClick={() => { setActiveTab("compare"); setMenuOpen(false); }}
-              >
-                Compare
-              </button>
-            </div>
+        {/* Header — tabs left, saved button right, all on one line */}
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "28px" }}>
+          {/* Tab switcher */}
+          <div style={{ display: "flex", gap: "6px" }}>
+            <button
+              className={`tab-btn${activeTab === "dca" ? " active" : ""}`}
+              onClick={() => { setActiveTab("dca"); setMenuOpen(false); }}
+            >
+              DCA Calculator
+            </button>
+            <button
+              className={`tab-btn${activeTab === "compare" ? " active" : ""}`}
+              onClick={() => { setActiveTab("compare"); setMenuOpen(false); }}
+            >
+              Compare
+            </button>
           </div>
 
           {/* Saved-positions menu — outer div holds the ref for outside-click detection */}
@@ -190,7 +189,13 @@ export default function DCACalculator() {
 
         {/* ── DCA tab ── */}
         {activeTab === "dca" && (
-          <DCATab fields={fields} setFields={setFields} onSaveClick={() => setModalOpen(true)} />
+          <DCATab
+            fields={fields}
+            setFields={setFields}
+            onSaveClick={() => setModalOpen(true)}
+            loadedSymbol={loadedSymbol}
+            onFieldsUserEdited={() => setLoadedSymbol(null)}
+          />
         )}
 
         {/* ── Compare tab ── */}
@@ -200,6 +205,8 @@ export default function DCACalculator() {
             setCompareSaves={setCompareSaves}
             positions={comparePositions}
             setPositions={setComparePositions}
+            loadedSymbol={loadedCompareSymbol}
+            onPositionsUserEdited={() => setLoadedCompareSymbol(null)}
           />
         )}
 

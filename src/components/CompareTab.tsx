@@ -17,10 +17,12 @@ const emptyPosition = (label = ""): ComparePosition => ({
 });
 
 interface CompareTabProps {
-  compareSaves:    CompareSaveEntry[];
-  setCompareSaves: React.Dispatch<React.SetStateAction<CompareSaveEntry[]>>;
-  positions:       ComparePosition[];
-  setPositions:    React.Dispatch<React.SetStateAction<ComparePosition[]>>;
+  compareSaves:          CompareSaveEntry[];
+  setCompareSaves:       React.Dispatch<React.SetStateAction<CompareSaveEntry[]>>;
+  positions:             ComparePosition[];
+  setPositions:          React.Dispatch<React.SetStateAction<ComparePosition[]>>;
+  loadedSymbol?:         string | null;
+  onPositionsUserEdited?: () => void;
 }
 
 /**
@@ -28,7 +30,7 @@ interface CompareTabProps {
  * Owns its own positions state, chart state, and save/load modal.
  * compareSaves and setCompareSaves are lifted to App so they persist.
  */
-export function CompareTab({ compareSaves, setCompareSaves, positions, setPositions }: CompareTabProps) {
+export function CompareTab({ compareSaves, setCompareSaves, positions, setPositions, loadedSymbol, onPositionsUserEdited }: CompareTabProps) {
   const [rangeMultiplier, setRange]         = useState(4);
   const [compareModalOpen, setCompareModal] = useState(false);
   const [compareSymbol, setCompareSymbol]   = useState("");
@@ -59,10 +61,12 @@ export function CompareTab({ compareSaves, setCompareSaves, positions, setPositi
   // ── Handlers ───────────────────────────────────────────────────────────────
   const setPos =
     (idx: number, key: keyof ComparePosition) =>
-    (e: React.ChangeEvent<HTMLInputElement>) =>
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      onPositionsUserEdited?.();
       setPositions((prev) =>
         prev.map((p, i) => (i === idx ? { ...p, [key]: e.target.value } : p)),
       );
+    };
 
   const addPosition = () => {
     if (positions.length >= 5) return;
@@ -190,6 +194,19 @@ export function CompareTab({ compareSaves, setCompareSaves, positions, setPositi
           <div style={{ display: "flex", alignItems: "center", gap: "16px", marginBottom: "24px" }}>
             <div style={{ flex: 1, height: "1px", background: "#161616" }} />
             <span style={{ fontSize: "9px", letterSpacing: "0.2em", color: "#333", textTransform: "uppercase" }}>Profit Projection</span>
+            {loadedSymbol && (
+              <span style={{
+                fontSize: "9px",
+                letterSpacing: "0.12em",
+                color: "#3b6fd4",
+                opacity: 0.5,
+                fontWeight: 500,
+                textTransform: "uppercase",
+                transition: "opacity 0.3s",
+              }}>
+                {loadedSymbol}
+              </span>
+            )}
             <div style={{ flex: 1, height: "1px", background: "#161616" }} />
           </div>
 

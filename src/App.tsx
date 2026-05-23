@@ -187,12 +187,6 @@ export default function DCACalculator() {
         .tab-btn:not(.active):hover { color:#666; border-color:#333; }
         .compare-section-label { display:flex; align-items:center; gap:8px; font-size:9px; letter-spacing:0.2em; color:#333; text-transform:uppercase; margin-bottom:12px; }
         .compare-section-label::before { content:''; flex:0 0 1px; width:1px; height:10px; background:#1e1e1e; }
-        .chart-scrubber { display:none; }
-        @media (pointer: coarse) {
-          .chart-scrubber { display:block; }
-        }
-        .scrubber-range::-webkit-slider-thumb { width:18px; height:18px; }
-        .scrubber-range::-moz-range-thumb { width:18px; height:18px; }
       `}</style>
 
       <div style={{ maxWidth: "520px", margin: "0 auto" }}>

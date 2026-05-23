@@ -31,7 +31,6 @@ export function DCATab({ fields, setFields, onSaveClick, loadedSymbol, onFieldsU
   const [rangeMultiplier, setRange]       = useState(4);
   const [chartData, setChartData]         = useState<ChartPoint[]>([]);
   const [hoverData, setHoverData]         = useState<HoverData | null>(null);
-  const [scrubberIdx, setScrubberIdx]     = useState<number | null>(null);
 
   // ── Curried input setter ────────────────────────────────────────────────
   const set = (k: keyof Fields) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -87,20 +86,6 @@ export function DCATab({ fields, setFields, onSaveClick, loadedSymbol, onFieldsU
       ),
     );
   }, [result, rangeMultiplier]);
-
-  // ── Effect: sync scrubber position into hoverData ────────────────────────
-  useEffect(() => {
-    if (scrubberIdx === null || !chartData.length) return;
-    const pt = chartData[Math.min(scrubberIdx, chartData.length - 1)];
-    if (pt) setHoverData({ price: pt.price, origProfit: pt.origProfit, newProfit: pt.newProfit });
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scrubberIdx, chartData]);
-
-  // Guard: when scrubber is active don't let Recharts tooltip clear hoverData
-  const handleChartHover = (d: HoverData | null) => {
-    if (scrubberIdx !== null && d === null) return;
-    setHoverData(d);
-  };
 
   // ── Render ─────────────────────────────────────────────────────────────────
   return (
@@ -248,7 +233,7 @@ export function DCATab({ fields, setFields, onSaveClick, loadedSymbol, onFieldsU
                   width={58}
                 />
                 {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                <Tooltip content={(props: any) => <CustomTooltip {...props} result={result} onHover={handleChartHover} />} cursor={{ stroke: "#2a2a2a", strokeWidth: 1, strokeDasharray: "3 3" }} />
+                <Tooltip content={(props: any) => <CustomTooltip {...props} result={result} onHover={setHoverData} />} position={{ x: 10, y: 10 }} cursor={{ stroke: "#2a2a2a", strokeWidth: 1, strokeDasharray: "3 3" }} />
                 <ReferenceLine y={0} stroke="#232323" strokeWidth={1} />
                 <ReferenceLine x={result.cb}   stroke="#3b6fd4" strokeWidth={1} strokeDasharray="3 4" label={{ value: "BE orig", position: "insideTopRight", fill: "#3b6fd4", fontSize: 8, fontFamily: "IBM Plex Mono", dy: 4,  dx: -4 }} />
                 <ReferenceLine x={result.newCB} stroke="#c8ff00" strokeWidth={1} strokeDasharray="3 4" label={{ value: "BE dca",  position: "insideTopLeft",  fill: "#8aaf00", fontSize: 8, fontFamily: "IBM Plex Mono", dy: 4,  dx:  4 }} />
@@ -261,37 +246,6 @@ export function DCATab({ fields, setFields, onSaveClick, loadedSymbol, onFieldsU
               </AreaChart>
             </ResponsiveContainer>
           </div>
-
-          {/*
-            Price Scrubber — touch devices only (hidden on pointer:fine via CSS).
-            Drives hoverData directly so the hover summary sentence responds
-            without the user needing to trace their finger over the chart.
-          */}
-          {chartData.length > 0 && (
-            <div className="chart-scrubber" style={{ marginTop: "14px" }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
-                <span style={{ fontSize: "9px", letterSpacing: "0.15em", color: "#333", textTransform: "uppercase" }}>Price Scrubber</span>
-                <span style={{ fontSize: "11px", letterSpacing: "-0.02em", minWidth: "60px", textAlign: "right" }}>
-                  {scrubberIdx !== null && chartData[scrubberIdx]
-                    ? <span style={{ color: "#e8944a" }}>{fmtPrice(chartData[scrubberIdx].price)}</span>
-                    : <span style={{ color: "#252525" }}>drag to scrub</span>}
-                </span>
-              </div>
-              <input
-                type="range"
-                className="scrubber-range"
-                min={0}
-                max={chartData.length - 1}
-                step={1}
-                value={scrubberIdx ?? Math.floor((chartData.length - 1) / 2)}
-                onChange={(e) => setScrubberIdx(parseInt(e.target.value))}
-              />
-              <div style={{ display: "flex", justifyContent: "space-between", marginTop: "5px" }}>
-                <span style={{ fontSize: "8px", color: "#252525", letterSpacing: "0.04em" }}>{fmtPrice(chartData[0].price)}</span>
-                <span style={{ fontSize: "8px", color: "#252525", letterSpacing: "0.04em" }}>{fmtPrice(chartData[chartData.length - 1].price)}</span>
-              </div>
-            </div>
-          )}
 
           {/*
             Hover summary — always in DOM, toggled via opacity only.

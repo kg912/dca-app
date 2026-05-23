@@ -103,6 +103,22 @@ export default function DCACalculator() {
 
   return (
     <div style={{ minHeight: "100vh", background: "#080808", fontFamily: "'IBM Plex Mono',monospace", padding: "52px 24px 80px" }}>
+
+      {/* ── Scroll shadow ── fixed top-edge gradient that masks content scrolling under the status bar */}
+      <div
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "88px",
+          background: "linear-gradient(to bottom, #080808 38%, rgba(8,8,8,0.85) 65%, rgba(8,8,8,0) 100%)",
+          zIndex: 10,
+          pointerEvents: "none",
+        }}
+        aria-hidden="true"
+      />
+
       {/*
         Global style block — applies to all tabs.
         Class-based rules, @keyframes, and pseudo-selectors must live here

@@ -135,7 +135,7 @@ export default function DCACalculator() {
         @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&display=swap');
         * { box-sizing:border-box; }
         .app-root {
-          padding-top: calc(52px + env(safe-area-inset-top, 0px));
+          padding-top: calc(20px + env(safe-area-inset-top, 0px));
           padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
           padding-left: 24px;
           padding-right: 24px;

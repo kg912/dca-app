@@ -30,6 +30,7 @@ export default function DCACalculator() {
   const [symbolInput, setSymbolInput]       = useState("");
   const [loadedSymbol, setLoadedSymbol]     = useState<string | null>(null);
   const [loadedCompareSymbol, setLoadedCompareSymbol] = useState<string | null>(null);
+  const [scrolled, setScrolled]             = useState(false);
 
   const menuRef   = useRef<HTMLDivElement>(null);
   const symbolRef = useRef<HTMLInputElement>(null);
@@ -45,6 +46,13 @@ export default function DCACalculator() {
     };
     document.addEventListener("mousedown", h);
     return () => document.removeEventListener("mousedown", h);
+  }, []);
+
+  // Show/hide top scroll shadow based on scroll position
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 0);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Auto-focus the ticker input when the save modal opens
@@ -115,6 +123,8 @@ export default function DCACalculator() {
           background: "linear-gradient(to bottom, #080808 38%, rgba(8,8,8,0.85) 65%, rgba(8,8,8,0) 100%)",
           zIndex: 10,
           pointerEvents: "none",
+          opacity: scrolled ? 1 : 0,
+          transition: "opacity 0.2s ease",
         }}
         aria-hidden="true"
       />

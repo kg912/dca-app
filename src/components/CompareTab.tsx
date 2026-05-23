@@ -34,6 +34,7 @@ export function CompareTab({ compareSaves, setCompareSaves, positions, setPositi
   const [rangeMultiplier, setRange]         = useState(4);
   const [compareModalOpen, setCompareModal] = useState(false);
   const [compareSymbol, setCompareSymbol]   = useState("");
+  const [scrubberIdx, setScrubberIdx]       = useState<number | null>(null);
   const compareSymbolRef                    = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -313,8 +314,57 @@ export function CompareTab({ compareSaves, setCompareSaves, positions, setPositi
               </AreaChart>
             </ResponsiveContainer>
           </div>
+
+          {/* Price Scrubber \u2014 touch devices only */}
+          {compareChartData.length > 0 && (
+            <div className="chart-scrubber" style={{ marginTop: "14px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "10px" }}>
+                <span style={{ fontSize: "9px", letterSpacing: "0.15em", color: "#333", textTransform: "uppercase" }}>Price Scrubber</span>
+                <span style={{ fontSize: "11px", letterSpacing: "-0.02em", minWidth: "60px", textAlign: "right" }}>
+                  {scrubberIdx !== null && compareChartData[scrubberIdx]
+                    ? <span style={{ color: "#e8944a" }}>{fmtPrice(compareChartData[scrubberIdx].price)}</span>
+                    : <span style={{ color: "#252525" }}>drag to scrub</span>}
+                </span>
+              </div>
+              <input
+                type="range"
+                className="scrubber-range"
+                min={0}
+                max={compareChartData.length - 1}
+                step={1}
+                value={scrubberIdx ?? Math.floor((compareChartData.length - 1) / 2)}
+                onChange={(e) => setScrubberIdx(parseInt(e.target.value))}
+              />
+              <div style={{ display: "flex", justifyContent: "space-between", marginTop: "5px" }}>
+                <span style={{ fontSize: "8px", color: "#252525", letterSpacing: "0.04em" }}>{fmtPrice(compareChartData[0].price)}</span>
+                <span style={{ fontSize: "8px", color: "#252525", letterSpacing: "0.04em" }}>{fmtPrice(compareChartData[compareChartData.length - 1].price)}</span>
+              </div>
+              {scrubberIdx !== null && compareChartData[scrubberIdx] && (
+                <div style={{ marginTop: "14px", display: "flex", flexDirection: "column", gap: "5px" }}>
+                  {positions.map((pos, idx) => {
+                    const cb  = parse(pos.costBasis);
+                    const qty = parse(pos.qty);
+                    if (!(cb > 0 && qty > 0)) return null;
+                    const color     = COMPARE_COLORS[idx % COMPARE_COLORS.length];
+                    const labelText = pos.label?.trim() || `Position ${idx + 1}`;
+                    const pt        = compareChartData[scrubberIdx!] as Record<string, number>;
+                    const val       = pt[`pos_${idx}`] ?? 0;
+                    return (
+                      <div key={idx} style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px" }}>
+                        <span style={{ fontSize: "10px", color, letterSpacing: "0.06em" }}>{labelText}</span>
+                        <span style={{ fontSize: "11px", color: val >= 0 ? color : "#ff5050", fontWeight: 600, letterSpacing: "-0.02em" }}>
+                          {val >= 0 ? "+" : ""}{fmtK(val)}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
+
 
       {/* Save Comparison Modal */}
       {compareModalOpen && (
